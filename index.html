@@ -40,6 +40,68 @@
             color: #666;
             margin-bottom: 25px;
         }
+
+        /* Estilos del Menú Principal */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .menu-card {
+            background: #f8faff;
+            border: 2px solid #e0e8f5;
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .menu-card:hover {
+            border-color: #1a73e8;
+            background: #eef4fe;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(26, 115, 232, 0.12);
+        }
+        .menu-card h2 {
+            color: #1a73e8;
+            margin: 0 0 8px 0;
+            font-size: 22px;
+        }
+        .menu-card p {
+            color: #666;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        /* Botón de volver */
+        .back-btn {
+            background: none;
+            border: 1px solid #ddd;
+            color: #555;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 15px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s;
+        }
+        .back-btn:hover {
+            background-color: #f1f3f4;
+            color: #1a73e8;
+            border-color: #1a73e8;
+        }
+
+        /* Utilidad para ocultar vistas */
+        .hidden {
+            display: none;
+        }
+
+        /* Estilos de la lista y buscador */
         .search-box {
             width: 100%;
             padding: 12px 15px;
@@ -87,6 +149,12 @@
             font-size: 14px;
             min-width: 35px;
         }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+            border-top: 1px solid #eee;
+        }
         /* Lienzo oculto para generar el icono dinámicamente */
         #iconCanvas {
             display: none;
@@ -99,89 +167,133 @@
     <canvas id="iconCanvas" width="512" height="512"></canvas>
 
     <div class="container">
-        <h1>Cálculo II</h1>
-        <p class="subtitle">Índice general de contenidos (1 al 116)</p>
-        
-        <input type="text" id="searchInput" class="search-box" placeholder="Buscar clase o número..." onkeyup="filtrarArchivos()">
 
-        <ul class="file-list" id="fileList">
-            <!-- Archivo 1 -->
-            <li class="file-item">
-                <a href="Cálculo II.html">
-                    <span class="file-number">1.</span> 
-                    <span>Cálculo II (Clase 1)</span>
-                </a>
-            </li>
+        <!-- VISTA 1: MENÚ PRINCIPAL -->
+        <div id="menuView">
+            <h1>Cálculo II</h1>
+            <p class="subtitle">Selecciona un parcial para ver los contenidos</p>
 
-            <!-- Del 2 al 116 generados automáticamente por script -->
-            <script>
-                // Script para generar dinámicamente el icono y asignarlo a iOS/Android
-                window.addEventListener('DOMContentLoaded', () => {
-                    const canvas = document.getElementById('iconCanvas');
-                    const ctx = canvas.getContext('2d');
+            <div class="menu-grid">
+                <div class="menu-card" onclick="mostrarVista('parcial1View')">
+                    <h2>1er Parcial</h2>
+                    <p>Contenidos del primer parcial</p>
+                </div>
 
-                    // Fondo con esquinas redondeadas estilo app móvil moderna
-                    ctx.fillStyle = '#1a73e8';
-                    ctx.beginPath();
-                    ctx.roundRect(0, 0, 512, 512, 110);
-                    ctx.fill();
+                <div class="menu-card" onclick="mostrarVista('parcial2View')">
+                    <h2>2do Parcial</h2>
+                    <p>Índice general (Clases 1 al 116)</p>
+                </div>
+            </div>
+        </div>
 
-                    // Dibujar un detalle geométrico sutil (onda o trazo matemático)
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
-                    ctx.lineWidth = 24;
-                    ctx.beginPath();
-                    ctx.arc(256, 256, 180, 0, Math.PI, true);
-                    ctx.stroke();
+        <!-- VISTA 2: 1ER PARCIAL -->
+        <div id="parcial1View" class="hidden">
+            <button class="back-btn" onclick="mostrarVista('menuView')">← Volver al menú</button>
+            <h1>1er Parcial</h1>
+            <p class="subtitle">Contenidos del primer parcial</p>
 
-                    // Texto principal "CII"
-                    ctx.fillStyle = '#ffffff';
-                    ctx.font = 'bold 160px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText('C II', 256, 230);
+            <div class="empty-state">
+                <p>Todavía no hay archivos cargados en el 1er Parcial.</p>
+            </div>
+        </div>
 
-                    // Subtítulo dentro del icono
-                    ctx.font = 'bold 50px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-                    ctx.fillStyle = '#e8f0fe';
-                    ctx.fillText('MATEMÁTICA', 256, 370);
+        <!-- VISTA 3: 2DO PARCIAL (Todo el contenido anterior) -->
+        <div id="parcial2View" class="hidden">
+            <button class="back-btn" onclick="mostrarVista('menuView')">← Volver al menú</button>
+            <h1>2do Parcial - Cálculo II</h1>
+            <p class="subtitle">Índice general de contenidos (1 al 116)</p>
+            
+            <input type="text" id="searchInput" class="search-box" placeholder="Buscar clase o número..." onkeyup="filtrarArchivos()">
 
-                    // Convertir el Canvas a una URL de imagen e inyectarla en las etiquetas del encabezado
-                    const dataURL = canvas.toDataURL('image/png');
-                    document.getElementById('appleTouchIcon').href = dataURL;
-                    document.getElementById('faviconLink').href = dataURL;
-                });
+            <ul class="file-list" id="fileList">
+                <!-- Archivo 1 -->
+                <li class="file-item">
+                    <a href="Cálculo II.html">
+                        <span class="file-number">1.</span> 
+                        <span>Cálculo II (Clase 1)</span>
+                    </a>
+                </li>
+                <!-- Del 2 al 116 se generan automáticamente por script -->
+            </ul>
+        </div>
 
-                // Generación de la lista de archivos
-                const lista = document.getElementById('fileList');
-                for (let i = 2; i <= 116; i++) {
-                    let li = document.createElement('li');
-                    li.className = 'file-item';
-                    li.innerHTML = `
-                        <a href="Cálculo II ${i}.html">
-                            <span class="file-number">${i}.</span>
-                            <span>Cálculo II ${i}</span>
-                        </a>
-                    `;
-                    lista.appendChild(li);
-                }
-
-                // Función de búsqueda en tiempo real
-                function filtrarArchivos() {
-                    let input = document.getElementById('searchInput').value.toLowerCase();
-                    let items = document.getElementsByClassName('file-item');
-                    
-                    for (let i = 0; i < items.length; i++) {
-                        let texto = items[i].textContent.toLowerCase();
-                        if (texto.includes(input)) {
-                            items[i].style.display = "";
-                        } else {
-                            items[i].style.display = "none";
-                        }
-                    }
-                }
-            </script>
-        </ul>
     </div>
+
+    <script>
+        // Navegación entre menú y parciales
+        function mostrarVista(vistaId) {
+            document.getElementById('menuView').classList.add('hidden');
+            document.getElementById('parcial1View').classList.add('hidden');
+            document.getElementById('parcial2View').classList.add('hidden');
+
+            document.getElementById(vistaId).classList.remove('hidden');
+        }
+
+        // Script para generar dinámicamente el icono y asignarlo a iOS/Android
+        window.addEventListener('DOMContentLoaded', () => {
+            const canvas = document.getElementById('iconCanvas');
+            const ctx = canvas.getContext('2d');
+
+            // Fondo con esquinas redondeadas estilo app móvil moderna
+            ctx.fillStyle = '#1a73e8';
+            ctx.beginPath();
+            ctx.roundRect(0, 0, 512, 512, 110);
+            ctx.fill();
+
+            // Dibujar un detalle geométrico sutil (onda o trazo matemático)
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+            ctx.lineWidth = 24;
+            ctx.beginPath();
+            ctx.arc(256, 256, 180, 0, Math.PI, true);
+            ctx.stroke();
+
+            // Texto principal "C II"
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 160px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('C II', 256, 230);
+
+            // Subtítulo dentro del icono
+            ctx.font = 'bold 50px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillStyle = '#e8f0fe';
+            ctx.fillText('MATEMÁTICA', 256, 370);
+
+            // Convertir el Canvas a una URL de imagen e inyectarla en las etiquetas del encabezado
+            const dataURL = canvas.toDataURL('image/png');
+            document.getElementById('appleTouchIcon').href = dataURL;
+            document.getElementById('faviconLink').href = dataURL;
+        });
+
+        // Generación de la lista de archivos del 2do Parcial
+        const lista = document.getElementById('fileList');
+        for (let i = 2; i <= 116; i++) {
+            let li = document.createElement('li');
+            li.className = 'file-item';
+            li.innerHTML = `
+                <a href="Cálculo II ${i}.html">
+                    <span class="file-number">${i}.</span>
+                    <span>Cálculo II ${i}</span>
+                </a>
+            `;
+            lista.appendChild(li);
+        }
+
+        // Función de búsqueda en tiempo real
+        function filtrarArchivos() {
+            let input = document.getElementById('searchInput').value.toLowerCase();
+            let items = document.querySelectorAll('#fileList .file-item');
+            
+            for (let i = 0; i < items.length; i++) {
+                let texto = items[i].textContent.toLowerCase();
+                if (texto.includes(input)) {
+                    items[i].style.display = "";
+                } else {
+                    items[i].style.display = "none";
+                }
+            }
+        }
+    </script>
 
 </body>
 </html>
