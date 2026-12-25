@@ -109,12 +109,27 @@
             border: 1px solid #ddd;
             border-radius: 8px;
             box-sizing: border-box;
-            margin-bottom: 25px;
+            margin-bottom: 12px;
             outline: none;
             transition: border-color 0.2s;
         }
         .search-box:focus {
             border-color: #1a73e8;
+        }
+        .config-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #555;
+        }
+        .config-bar select {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            background: #fff;
         }
         .file-list {
             list-style: none;
@@ -155,7 +170,6 @@
             color: #888;
             border-top: 1px solid #eee;
         }
-        /* Lienzo oculto para generar el icono dinámicamente */
         #iconCanvas {
             display: none;
         }
@@ -163,7 +177,6 @@
 </head>
 <body>
 
-    <!-- Canvas oculto que dibuja el icono de la app -->
     <canvas id="iconCanvas" width="512" height="512"></canvas>
 
     <div class="container">
@@ -205,92 +218,115 @@
             
             <input type="text" id="searchInput" class="search-box" placeholder="Buscar clase o número..." onkeyup="filtrarArchivos()">
 
-            <ul class="file-list" id="fileList">
-                <!-- Archivo 1 -->
-                <li class="file-item">
-                    <a href="Cálculo II.html">
-                        <span class="file-number">1.</span> 
-                        <span>Cálculo II (Clase 1)</span>
-                    </a>
-                </li>
-                <!-- Del 1 al 170 se generan automáticamente por script -->
-            </ul>
+            <div class="config-bar">
+                <label for="carpetaSelect">Carpeta base:</label>
+                <select id="carpetaSelect" onchange="renderizarLista()">
+                    <option value="./">Misma carpeta (./)</option>
+                    <option value="./2do%20parcial/">./2do parcial/</option>
+                    <option value="./calculo2/">./calculo2/</option>
+                </select>
+                <label for="patronSelect">Nombre de archivo:</label>
+                <select id="patronSelect" onchange="renderizarLista()">
+                    <option value="calculo_ii_num">Cálculo II {n}.html (1 = Cálculo II.html)</option>
+                    <option value="num_directo">Cálculo II {n}.html (todos numerados)</option>
+                    <option value="sin_tilde">Calculo II {n}.html</option>
+                    <option value="guion">clase-{n}.html</option>
+                </select>
+            </div>
+
+            <ul class="file-list" id="fileList"></ul>
         </div>
 
     </div>
 
     <script>
-        // Navegación entre menú y parciales
+        const TOTAL_CLASES = 170;
+
         function mostrarVista(vistaId) {
             document.getElementById('menuView').classList.add('hidden');
             document.getElementById('parcial1View').classList.add('hidden');
             document.getElementById('parcial2View').classList.add('hidden');
-
             document.getElementById(vistaId).classList.remove('hidden');
         }
 
-        // Script para generar dinámicamente el icono y asignarlo a iOS/Android
         window.addEventListener('DOMContentLoaded', () => {
             const canvas = document.getElementById('iconCanvas');
             const ctx = canvas.getContext('2d');
 
-            // Fondo con esquinas redondeadas estilo app móvil moderna
             ctx.fillStyle = '#1a73e8';
             ctx.beginPath();
             ctx.roundRect(0, 0, 512, 512, 110);
             ctx.fill();
 
-            // Dibujar un detalle geométrico sutil (onda o trazo matemático)
             ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
             ctx.lineWidth = 24;
             ctx.beginPath();
             ctx.arc(256, 256, 180, 0, Math.PI, true);
             ctx.stroke();
 
-            // Texto principal "C II"
             ctx.fillStyle = '#ffffff';
             ctx.font = 'bold 160px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText('C II', 256, 230);
 
-            // Subtítulo dentro del icono
             ctx.font = 'bold 50px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
             ctx.fillStyle = '#e8f0fe';
             ctx.fillText('MATEMÁTICA', 256, 370);
 
-            // Convertir el Canvas a una URL de imagen e inyectarla en las etiquetas del encabezado
             const dataURL = canvas.toDataURL('image/png');
             document.getElementById('appleTouchIcon').href = dataURL;
             document.getElementById('faviconLink').href = dataURL;
+
+            renderizarLista();
         });
 
-        // Generación de la lista de archivos del 2do Parcial (1 al 170)
-        const lista = document.getElementById('fileList');
-        for (let i = 1; i <= 170; i++) {
-            let li = document.createElement('li');
-            li.className = 'file-item';
-            li.innerHTML = `
-                <a href="Cálculo II ${i}.html">
-                    <span class="file-number">${i}.</span>
-                    <span>Cálculo II ${i}</span>
-                </a>
-            `;
-            lista.appendChild(li);
+        function construirNombreArchivo(i, patron) {
+            switch (patron) {
+                case 'calculo_ii_num':
+                    return i === 1 ? 'Cálculo II.html' : `Cálculo II ${i}.html`;
+                case 'sin_tilde':
+                    return `Calculo II ${i}.html`;
+                case 'guion':
+                    return `clase-${i}.html`;
+                case 'num_directo':
+                default:
+                    return `Cálculo II ${i}.html`;
+            }
         }
 
-        // Función de búsqueda en tiempo real
+        function renderizarLista() {
+            const lista = document.getElementById('fileList');
+            const carpeta = document.getElementById('carpetaSelect').value;
+            const patron = document.getElementById('patronSelect').value;
+
+            lista.innerHTML = '';
+
+            for (let i = 1; i <= TOTAL_CLASES; i++) {
+                const nombreArchivo = construirNombreArchivo(i, patron);
+                const href = `${carpeta}${encodeURIComponent(nombreArchivo)}`;
+
+                const li = document.createElement('li');
+                li.className = 'file-item';
+                li.innerHTML = `
+                    <a href="${href}">
+                        <span class="file-number">${i}.</span>
+                        <span>Cálculo II ${i} <small style="color:#888;font-weight:400;">(${nombreArchivo})</small></span>
+                    </a>
+                `;
+                lista.appendChild(li);
+            }
+
+            filtrarArchivos();
+        }
+
         function filtrarArchivos() {
-            let input = document.getElementById('searchInput').value.toLowerCase();
-            let items = document.querySelectorAll('#fileList .file-item');
-            
+            const input = document.getElementById('searchInput').value.toLowerCase();
+            const items = document.querySelectorAll('#fileList .file-item');
+
             for (let i = 0; i < items.length; i++) {
-                let texto = items[i].textContent.toLowerCase();
-                if (texto.includes(input)) {
-                    items[i].style.display = "";
-                } else {
-                    items[i].style.display = "none";
-                }
+                const texto = items[i].textContent.toLowerCase();
+                items[i].style.display = texto.includes(input) ? '' : 'none';
             }
         }
     </script>
