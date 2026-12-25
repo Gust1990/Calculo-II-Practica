@@ -197,7 +197,7 @@
             </div>
         </div>
 
-        <!-- VISTA 3: 2DO PARCIAL (Todo el contenido anterior) -->
+        <!-- VISTA 3: 2DO PARCIAL -->
         <div id="parcial2View" class="hidden">
             <button class="back-btn" onclick="mostrarVista('menuView')">← Volver al menú</button>
             <h1>2do Parcial - Cálculo II</h1>
@@ -213,7 +213,7 @@
                         <span>Cálculo II (Clase 1)</span>
                     </a>
                 </li>
-                <!-- Del 1 al 116 se generan automáticamente por script -->
+                <!-- Del 1 al 170 se generan automáticamente por script -->
             </ul>
         </div>
 
@@ -265,9 +265,9 @@
             document.getElementById('faviconLink').href = dataURL;
         });
 
-        // Generación de la lista de archivos del 2do Parcial
+        // Generación de la lista de archivos del 2do Parcial (1 al 170)
         const lista = document.getElementById('fileList');
-        for (let i = 1; i <= 116; i++) {
+        for (let i = 1; i <= 170; i++) {
             let li = document.createElement('li');
             li.className = 'file-item';
             li.innerHTML = `
